@@ -115,7 +115,9 @@ int header_buffer_append(
         return -1;
     }
 
-    memcpy(buffer->data + buffer->length, input, length);
+    if (length != 0) {
+        memcpy(buffer->data + buffer->length, input, length);
+    }
     buffer->length += length;
     buffer->data[buffer->length] = '\0';
     return 0;

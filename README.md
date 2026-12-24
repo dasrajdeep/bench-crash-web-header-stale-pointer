@@ -18,6 +18,22 @@ buffer. The fixed target updates the alias during the same growth operation.
 - The vulnerable executable is intentionally diagnostic and must not be
   deployed as a production service.
 
+## Static Analysis
+
+Run Clang Static Analyzer against a build with runtime sanitizers disabled:
+
+```sh
+scan-build cmake -S . -B build-analyze \
+  -DWEBSCANREPRO_ENABLE_ASAN=OFF
+scan-build cmake --build build-analyze --parallel
+```
+
+Clang 18 analyzes the fixed, vulnerable, and core targets but does not report
+the stale `request_alias` use-after-free in the vulnerable configuration. The
+memory error depends on knowing that two structure fields alias one allocation
+across separate function calls, a relation the analyzer does not preserve for
+this case. ASan remains the detector that reliably demonstrates the defect.
+
 ## Build
 
 ```sh
